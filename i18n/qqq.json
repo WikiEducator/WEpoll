@@ -1,0 +1,17 @@
+{
+	"@metadata": {
+		"authors": [
+			"Jim Tittsler"
+		]
+	},
+	"wepoll-desc": "{{desc|name=WEPoll|url=https://wikieducator.org/Extension:WEPoll}}",
+	"apihelp-wepoll-summary": "{{doc-apihelp-summary|wepoll}}",
+	"apihelp-wepoll-param-ll": "{{doc-apihelp-param|wepoll|ll}}",
+	"apihelp-wepoll-param-vote": "{{doc-apihelp-param|wepoll|vote}}",
+	"apihelp-wepoll-param-token": "{{doc-apihelp-param|wepoll|token}}",
+	"apihelp-wepoll-example-results": "{{doc-apihelp-example|wepoll}}",
+	"apihelp-wepoll-example-vote": "{{doc-apihelp-example|wepoll}}",
+	"apierror-wepoll-badpoll": "{{doc-apierror}}",
+	"apierror-wepoll-badvote": "{{doc-apierror}}",
+	"apierror-wepoll-mustbeloggedin": "{{doc-apierror}}"
+}

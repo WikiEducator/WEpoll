@@ -19,7 +19,6 @@
     (function(){var i=Crypto,l=i.util,m=i.charenc,a=m.UTF8,c=m.Binary,b=i.SHA1=function(d,e){var g=l.wordsToBytes(b._sha1(d));return e&&e.asBytes?g:e&&e.asString?c.bytesToString(g):l.bytesToHex(g)};b._sha1=function(d){if(d.constructor==String)d=a.stringToBytes(d);var e=l.bytesToWords(d),g=d.length*8;d=[];var n=1732584193,h=-271733879,j=-1732584194,k=271733878,o=-1009589776;e[g>>5]|=128<<24-g%32;e[(g+64>>>9<<4)+15]=g;for(g=0;g<e.length;g+=16){for(var q=n,r=h,s=j,t=k,u=o,f=0;f<80;f++){if(f<16)d[f]=e[g+
     f];else{var p=d[f-3]^d[f-8]^d[f-14]^d[f-16];d[f]=p<<1|p>>>31}p=(n<<5|n>>>27)+o+(d[f]>>>0)+(f<20?(h&j|~h&k)+1518500249:f<40?(h^j^k)+1859775393:f<60?(h&j|h&k|j&k)-1894007588:(h^j^k)-899497514);o=k;k=j;j=h<<30|h>>>2;h=n;n=p}n+=q;h+=r;j+=s;k+=t;o+=u}return[n,h,j,k,o]};b._blocksize=16;b._digestsize=20})();
 
-    var wgServer = mw.config.get("wgServer");
     var wgUserName = mw.config.get("wgUserName");
     var wgPageName = mw.config.get("wgPageName");
     var api;
@@ -27,6 +26,14 @@
     var polls = [];
     var responses = [];
 
+    /**
+     * Set up the poll that follows a marker element.
+     *
+     * @param {string|HTMLElement} marker the marker element or its id
+     * @param {string} [ops] comma separated list of options
+     * @param {string} [bars] comma separated list of bar colors
+     * @param {string} [disabled] explanation of why voting is closed
+     */
     function WEPoll(marker, ops, bars, disabled) {
         if (!api) {
             api = new mw.Api();
@@ -34,7 +41,7 @@
         var i;
         var options = {};
         var barcolors = ['green', 'orange', 'blue', 'red'];
-        var op = ops.replace(/\s/g, '').toLowerCase().split(',');
+        var op = (ops || '').replace(/\s/g, '').toLowerCase().split(',');
 
         for (i=0; i<op.length; ++i) {
             options[op[i]] = true;
@@ -61,7 +68,7 @@
         function dovote() {
             var sub = $(this).attr('id');
             var pix = sub.split('_')[1];
-            $('#' + sub).unbind('click').attr('disabled', true).attr('val', '          ');
+            $('#' + sub).off('click').prop('disabled', true);
             var votes = '';
             $('input[id^=WEPoll_' + pix + ']:checked').each(function(i) {
                 var idp = $(this).attr('id').split('_');
@@ -69,14 +76,14 @@
                 votes += idp[2] + ':' + idp[3];
             });
             if (votes) {
-                api.postWithEditToken({
+                api.postWithToken('csrf', {
                     action: 'wepoll',
                     poll: polls[pix],
                     povote: votes
                 })
                 .done(showvotes)
                 .fail(function() {
-                    alert('unable to register your vote');
+                    mw.notify('unable to register your vote', {type: 'error'});
                 });
             }
             return false;
@@ -88,7 +95,7 @@
             var vqr = [];
             var votescounted = [];
             var thispoll = data && data.poll && data.poll.wepoll;
-            if (thispoll && (pid = thispoll.poll) && ((pix = $.inArray(pid, polls)) >= 0)) {
+            if (thispoll && (pid = thispoll.poll) && ((pix = polls.indexOf(pid)) >= 0)) {
                 var uservote = thispoll.uservote;
                 var votes = thispoll.votes;
                 var voters = thispoll.voters;
@@ -159,20 +166,20 @@
 
                 var $b = $('#WEPollsub_'+pix);
                 if ('disabled' in options) {
-                    $b.hide().attr('disabled', true);
+                    $b.hide().prop('disabled', true);
                     if (typeof options.disabled == "string") {
                         $b.parent().addClass('WEPolldisabled').text(options.disabled);
                     }
                 } else {
                     if (uservote.length) {
-                        $b.attr('value', 'Change my vote');
+                        $b.val('Change my vote');
                         for (i=0; i<uservote.length; i++) {
-                            $('#WEPoll_' + pix + '_' + parseInt(uservote[i][0],10) + '_' + parseInt(uservote[i][1],10)).attr('checked', 'checked');
+                            $('#WEPoll_' + pix + '_' + parseInt(uservote[i][0],10) + '_' + parseInt(uservote[i][1],10)).prop('checked', true);
                         }
                     } else {
-                        $b.attr('value', '     Vote     ');
+                        $b.val('     Vote     ');
                     }
-                    $b.show().click(dovote).attr('disabled', false);
+                    $b.show().off('click').on('click', dovote).prop('disabled', false);
                 }
             }
         }
@@ -182,12 +189,14 @@
             var pix = polls.length;
             polls.push(pid);
             responses.push([]);
-            $p.wrap('<form id="WEPoll_' + pix + '" style="background: ' + options + '"></form>');
+            $p.wrap('<form id="WEPoll_' + pix + '"></form>');
             var $pform = $p.parent();
+            // votes are only ever sent through the API
+            $pform.on('submit', function(e) { e.preventDefault(); });
             if (wgUserName) {
-                $pform.append('<div class="WEPollbutton"><input type="submit" onclick="return false;" value="                        " style="display:hidden;" id="WEPollsub_' + pix +'"/></div>');
+                $pform.append('<div class="WEPollbutton"><input type="submit" value="                        " style="display:none;" id="WEPollsub_' + pix +'"/></div>');
             } else {
-                $pform.append('<div class="WEPollbutton"><a href="/index.php?title=Special:UserLogin&amp;returnto=' + escape(wgPageName) + '">You must be logged in to vote' + (('after' in options) ? ' or see results' : '') + '</a></div>');
+                $pform.append('<div class="WEPollbutton"><a href="' + htmlEscape(mw.util.getUrl('Special:UserLogin', {returnto: wgPageName})) + '">You must be logged in to vote' + (('after' in options) ? ' or see results' : '') + '</a></div>');
             }
             $p.children('ol,ul').each( function(i) {
                 var qid = 'WEPoll_' + pix;
@@ -210,14 +219,33 @@
             })
             .done(showvotes)
             .fail(function() {
-                alert('unable to retrieve poll results');
+                mw.notify('unable to retrieve poll results', {type: 'error'});
             });
         }
 
         // find the next poll after our marker
-        $('#'+marker).closest('p').nextAll('div.WEPoll:first').each(function(i) { setupPoll($(this)); });
+        var $marker = $((typeof marker === 'string') ? document.getElementById(marker) : marker);
+        // a marker is only good for one poll, however often we are asked
+        if ($marker.data('WEPollDone')) {
+            return;
+        }
+        $marker.data('WEPollDone', true);
+        var $start = $marker.closest('p');
+        if (!$start.length) {
+            $start = $marker;
+        }
+        $start.nextAll('div.WEPoll').first().each(function(i) { setupPoll($(this)); });
     }
 
+    // still callable directly, as older copies of Widget:Poll do
     window.WEPoll = WEPoll;
+
+    // Widget:Poll leaves a marker carrying its arguments in front of each poll
+    mw.hook('wikipage.content').add(function($content) {
+        $content.find('.WEPollmarker').each(function() {
+            var $m = $(this);
+            WEPoll(this, $m.attr('data-options'), $m.attr('data-bars'), $m.attr('data-disabled'));
+        });
+    });
 
 })(mediaWiki, jQuery);

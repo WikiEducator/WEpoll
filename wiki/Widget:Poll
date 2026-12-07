@@ -50,11 +50,4 @@ Example:
 ;disabled
 : optional text string explaining that votes are no longer solicited
 
-[[Category:CC-BY]]</noinclude><includeonly>
-<!--{counter name="WEpoID" assign ="WEpoID"}--><span id="WEpomk<!--{$WEpoID|escape:'html'}-->"></span><script type="text/javascript">/* <![CDATA[ */
-$(function() {
-	mw.loader.using('ext.WEpoll', function() {
-		window.WEPoll("WEpomk<!--{$WEpoID|escape:'html'}-->","<!--{$options|escape:'html'}-->", "<!--{$bars|escape:'html'}-->", "<!--{$disabled|escape:'html'}-->");
-	});
-});
-/* ]]> */</script></includeonly>
+[[Category:CC-BY]]</noinclude><includeonly><span class="WEPollmarker" data-options="<!--{$options|escape:'html'}-->" data-bars="<!--{$bars|escape:'html'}-->" data-disabled="<!--{$disabled|escape:'html'}-->"></span></includeonly>

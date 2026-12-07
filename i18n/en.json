@@ -1,0 +1,17 @@
+{
+	"@metadata": {
+		"authors": [
+			"Jim Tittsler"
+		]
+	},
+	"wepoll-desc": "Adds API calls for a simple JavaScript poll",
+	"apihelp-wepoll-summary": "Poll voting and statistics defined by WEPoll.",
+	"apihelp-wepoll-param-ll": "SHA-1 hash of the poll questions (40 lowercase hexadecimal digits).",
+	"apihelp-wepoll-param-vote": "Pairs of <var>question</var>:<var>response</var> numbers to record as the votes of the current user, replacing any earlier votes in this poll. Requires being logged in.",
+	"apihelp-wepoll-param-token": "A \"csrf\" token retrieved from [[Special:ApiHelp/query+tokens|action=query&meta=tokens]]. Only required when voting.",
+	"apihelp-wepoll-example-results": "Get the results of a poll.",
+	"apihelp-wepoll-example-vote": "Choose response 1 for question 0 and response 2 for question 1.",
+	"apierror-wepoll-badpoll": "The poll identifier must be 40 lowercase hexadecimal digits.",
+	"apierror-wepoll-badvote": "Each vote must be a <var>question</var>:<var>response</var> pair of numbers.",
+	"apierror-wepoll-mustbeloggedin": "You must be logged in to vote."
+}

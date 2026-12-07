@@ -1,35 +1,66 @@
 {
 	"name": "WEPoll",
-	"version": "0.5",
+	"version": "0.6.0",
 	"author": [
 		"[https://wikieducator.org/User:JimTittsler Jim Tittsler]"
 	],
-	"url": "http://wikieducator.org/Extension:WEPoll",
-	"description": "add API calls for a simple Javascript poll",
+	"url": "https://wikieducator.org/Extension:WEPoll",
+	"descriptionmsg": "wepoll-desc",
 	"license-name": "GPL-2.0-or-later",
 	"type": "api",
-  "requires": {
-    "MediaWiki": ">= 1.35.0"
-  },
-	"AutoloadClasses": {
-		"APIWEPoll": "WEpoll.php"
+	"requires": {
+		"MediaWiki": ">= 1.43.0",
+		"platform": {
+			"php": ">= 8.1"
+		}
+	},
+	"MessagesDirs": {
+		"WEPoll": [
+			"i18n"
+		]
+	},
+	"AutoloadNamespaces": {
+		"MediaWiki\\Extension\\WEpoll\\": "includes/"
 	},
 	"APIModules": {
-		"wepoll": "APIWEPoll"
+		"wepoll": {
+			"class": "MediaWiki\\Extension\\WEpoll\\ApiWEpoll",
+			"services": [
+				"ConnectionProvider"
+			]
+		}
 	},
-  "ResourceFileModulePaths": {
-    "localBasePath": "",
-    "remoteExtPath": "WEpoll"
-  },
+	"ResourceFileModulePaths": {
+		"localBasePath": "",
+		"remoteExtPath": "WEpoll"
+	},
 	"ResourceModules": {
+		"ext.WEpoll.styles": {
+			"styles": [
+				"wepoll.css"
+			]
+		},
 		"ext.WEpoll": {
-			"scripts": [ "wepoll.js" ],
-			"styles": [ "wepoll.css" ],
-			"dependencies": [ "mediawiki.api" ]
+			"scripts": [
+				"wepoll.js"
+			],
+			"dependencies": [
+				"mediawiki.api",
+				"mediawiki.util"
+			]
+		}
+	},
+	"HookHandlers": {
+		"main": {
+			"class": "MediaWiki\\Extension\\WEpoll\\Hooks"
+		},
+		"schema": {
+			"class": "MediaWiki\\Extension\\WEpoll\\SchemaHooks"
 		}
 	},
 	"Hooks": {
-		"ParserAfterTidy": "APIWEPoll::onParserAfterTidy"
+		"ParserAfterTidy": "main",
+		"LoadExtensionSchemaUpdates": "schema"
 	},
 	"manifest_version": 2
 }
